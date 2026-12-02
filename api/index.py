@@ -14,6 +14,7 @@ SHEET_URL = os.environ.get('NITRO_SHEET_WEB_APP_URL', 'https://script.google.com
 BRIDGE_KEY = os.environ.get('NITRO_SHEET_BRIDGE_KEY', '')
 SESSION_KEY = os.environ.get('NITRO_SESSION_KEY', '')
 GAMES = range(5)
+GAME_NAMES = ('Scope Creep', 'Blocker Breakout', 'Requirements Sweeper', 'Status Invaders', 'Pac-PM')
 
 
 def sheet_request(rows=None):
@@ -122,7 +123,7 @@ class handler(BaseHTTPRequestHandler):
             cutoff = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(time.time() - 7 * 86400))
             best = {}
             for row in rows:
-                if not row.get('posted') or tab == 'game' and int(row.get('game', -1)) != game_filter or tab == 'week' and str(row.get('at', '')) < cutoff:
+                if tab == 'game' and int(row.get('game', -1)) != game_filter or tab == 'week' and str(row.get('at', '')) < cutoff:
                     continue
                 player = row.get('player')
                 if player and (player not in best or int(row['score']) > int(best[player]['score'])):
@@ -167,7 +168,7 @@ class handler(BaseHTTPRequestHandler):
                 if any(r.get('id') == identifier and r.get('player') != user['id'] for r in rows):
                     return self.respond(409, {'error': 'Score identifier already used'}, user)
                 posted = any(r.get('player') == user['id'] and r.get('posted') for r in rows)
-                row = {'id': identifier, 'player': user['id'], 'name': user['name'], 'company': user['company'], 'avatar': user['avatar'], 'game': game, 'score': score, 'at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(at / 1000)), 'posted': posted}
+                row = {'id': identifier, 'player': user['id'], 'name': user['name'], 'company': user['company'], 'avatar': user['avatar'], 'game': game, 'gameName': GAME_NAMES[game], 'score': score, 'at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(at / 1000)), 'posted': posted}
                 sheet_request([row])
                 return self.respond(200, {'ok': True}, user)
             if path == '/api/share':
